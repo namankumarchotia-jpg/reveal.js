@@ -354,6 +354,11 @@ export default class Backgrounds {
 					previousVideoParent.appendChild( currentVideo );
 					currentVideoParent.appendChild( previousVideo );
 
+					// The carried-forward video keeps the mute state
+					// of the slide it was created for, so apply the
+					// muted flag of the current slide to it
+					previousVideo.muted = currentSlide.hasAttribute( 'data-background-video-muted' );
+
 				}
 			}
 

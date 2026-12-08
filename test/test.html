@@ -996,6 +996,46 @@
 					assert.ok( Reveal.getSlideBackground( 1, 1 ).querySelector( '.slide-background-content' ).style.backgroundImage.indexOf( imageSource3 ) !== -1, 'data-background worked' );
 				});
 
+				QUnit.test( 'background video muted flag follows the current slide', function( assert ) {
+					var videoSource = 'examples/assets/video.mp4';
+
+					var mutedSlide = document.createElement( 'section' );
+					mutedSlide.setAttribute( 'data-background-video', videoSource );
+					mutedSlide.setAttribute( 'data-background-video-muted', '' );
+					mutedSlide.innerHTML = '<h2>Muted</h2>';
+
+					var unmutedSlide = document.createElement( 'section' );
+					unmutedSlide.setAttribute( 'data-background-video', videoSource );
+					unmutedSlide.innerHTML = '<h2>Unmuted</h2>';
+
+					Reveal.getSlidesElement().appendChild( mutedSlide );
+					Reveal.getSlidesElement().appendChild( unmutedSlide );
+					Reveal.sync();
+
+					var mutedIndices = Reveal.getIndices( mutedSlide );
+					var unmutedIndices = Reveal.getIndices( unmutedSlide );
+
+					function backgroundVideo( slide ) {
+						return Reveal.getSlideBackground( slide ).querySelector( 'video' );
+					}
+
+					Reveal.slide( mutedIndices.h, mutedIndices.v );
+					assert.ok( backgroundVideo( mutedSlide ), 'muted slide has a background video' );
+					assert.strictEqual( backgroundVideo( mutedSlide ).muted, true, 'video is muted on the muted slide' );
+
+					Reveal.slide( unmutedIndices.h, unmutedIndices.v );
+					assert.ok( backgroundVideo( unmutedSlide ), 'unmuted slide has a background video' );
+					assert.strictEqual( backgroundVideo( unmutedSlide ).muted, false, 'video is unmuted on the unmuted slide' );
+
+					Reveal.slide( mutedIndices.h, mutedIndices.v );
+					assert.strictEqual( backgroundVideo( mutedSlide ).muted, true, 'video is muted again back on the muted slide' );
+
+					mutedSlide.remove();
+					unmutedSlide.remove();
+					Reveal.sync();
+					Reveal.slide( 0, 0 );
+				});
+
 
 				// ---------------------------------------------------------------
 				// EVENT TESTS
